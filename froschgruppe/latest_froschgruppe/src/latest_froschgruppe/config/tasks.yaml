@@ -1,17 +1,65 @@
-research_task:
+intake_brief:
   description: >
-    Conduct a thorough research about {topic}
-    Make sure you find any interesting and relevant information given
-    the current year is {current_year}.
+    Erstelle aus dem Input {{user_prompt}} ein kurzes Einsatz-Briefing für eine Umweltschutzorganisation (Froschrettung).
+    Enthält: Ziel, Ort/Region, Zeitraum, Stakeholder, Constraints, Erfolgskriterien.
+    Lege 5-10 To-Dos an (Priorität H/M/L) über OrganizerTool.
   expected_output: >
-    A list with 10 bullet points of the most relevant information about {topic}
-  agent: researcher
+    Markdown-Briefing + To-Do-Liste (IDs, Priorität).
+  agent: aktivismus_team_organisation
 
-reporting_task:
+data_hotspots:
   description: >
-    Review the context you got and expand each topic into a full section for a report.
-    Make sure the report is detailed and contains any and all relevant information.
+    Nutze GBIFOccurrenceTool für {{species}} in {{country}} (optional Zeitraum {{year_from}}–{{year_to}}).
+    Erzeuge Hotspots (Top 10) und leite daraus 3-5 konkrete Fokusgebiete ab.
+    Nutze RoadkillGBIFTool ebenfalls (country={{country}}, optional scientific_name={{species}}) und vergleiche Hotspots.
   expected_output: >
-    A fully fledged report with the main topics, each with a full section of information.
-    Formatted as markdown without '```'
-  agent: reporting_analyst
+    1) Tabelle GBIF-Hotspots
+    2) Tabelle Roadkill-Hotspots
+    3) Empfehlung: welche 3-5 Hotspots operativ priorisieren (mit Begründung).
+  agent: wissenschaft_umwelt_tiere
+
+migration_calendar:
+  description: >
+    Leite eine operative Kalenderstrategie ab (Wetter-Trigger, täglicher Ablauf, Patrouillenfenster).
+    Erzeuge eine ICS-Datei über CalendarTool für Region {{region}} im Jahr {{year}}.
+  expected_output: >
+    ICS-Pfad + kurzer Leitfaden "Wie wir aktivieren" (Triggerlogik, Rollen, Sicherheit).
+  agent: aktivismus_team_organisation
+
+team_and_shift_plan:
+  description: >
+    Erstelle einen Schichtplan (Rollen: Fahrer, Sammler, Datenlogger, Teamlead).
+    Nutze OrganizerTool: füge To-Dos für "Team rekrutieren", "Briefing", "Materialliste", "Sicherheitscheck" hinzu.
+    Plane idealerweise 2-3 Personen pro Nacht-Schicht.
+  expected_output: >
+    Schichtplan-Template + konkrete nächste Schritte (To-Dos) für die kommende Woche.
+  agent: aktivismus_team_organisation
+
+payroll_and_budget:
+  description: >
+    Nutze PayrollTool (450€-Annahme): plane max. Stunden pro Person basierend auf {{hourly_rate}} €/h und cap {{monthly_cap}} €.
+    Schlage ein faires Modell vor (Wer übernimmt welche Schichten?).
+  expected_output: >
+    Budget-Plan (Stunden/Person/Monat) + Empfehlung zur Aufgabenverteilung.
+  agent: finanzen_partnerschaften
+
+legal_risk_check:
+  description: >
+    Prüfe rechtliche/politische Risiken: Aktionen an Straßen, Datenerhebung, Fotos/PR, Haftung.
+    Gib eine Go/No-Go Checkliste und sichere Alternativen.
+  expected_output: >
+    Risk Checklist + Go/No-Go pro Maßnahme.
+  agent: recht_und_politik
+
+final_management_brief:
+  description: >
+    Erstelle ein kompaktes "Daily Management Brief":
+    - Was ist diese Woche wichtig (Top 5)
+    - Operative Hotspots
+    - Kalender/Schichten
+    - Budget/450€-Plan
+    - Risiken + Mitigation
+    Output soll sofort nutzbar sein.
+  expected_output: >
+    Ein Management-Brief in Markdown (max 1-2 Seiten) + klare Next Actions.
+  agent: aktivismus_team_organisation

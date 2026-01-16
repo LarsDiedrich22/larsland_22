@@ -1,64 +1,59 @@
-from crewai import Agent, Crew, Process, Task
-from crewai.project import CrewBase, agent, crew, task
-from crewai.agents.agent_builder.base_agent import BaseAgent
-from typing import List
-# If you want to run a snippet of code before or after the crew starts,
-# you can use the @before_kickoff and @after_kickoff decorators
-# https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
+from crewai import Agent, Crew, Process
+from crewai.project import CrewBase, agent, crew
+
+from .tools import (
+    GBIFOccurrenceTool,
+    RoadkillGBIFTool,
+    OrganizerTool,
+    PayrollTool,
+    CalendarTool,
+)
 
 @CrewBase
 class LatestFroschgruppe():
-    """LatestFroschgruppe crew"""
+    agents_config = "config/agents.yaml"
+    tasks_config = "config/tasks.yaml"
 
-    agents: List[BaseAgent]
-    tasks: List[Task]
-
-    # Learn more about YAML configuration files here:
-    # Agents: https://docs.crewai.com/concepts/agents#yaml-configuration-recommended
-    # Tasks: https://docs.crewai.com/concepts/tasks#yaml-configuration-recommended
-    
-    # If you would like to add tools to your agents, you can learn more about it here:
-    # https://docs.crewai.com/concepts/agents#agent-tools
     @agent
-    def researcher(self) -> Agent:
+    def wissenschaft_umwelt_tiere(self) -> Agent:
         return Agent(
-            config=self.agents_config['researcher'], # type: ignore[index]
-            verbose=True
+            config=self.agents_config["wissenschaft_umwelt_tiere"],
+            tools=[GBIFOccurrenceTool(), RoadkillGBIFTool()],
         )
 
     @agent
-    def reporting_analyst(self) -> Agent:
+    def recht_und_politik(self) -> Agent:
         return Agent(
-            config=self.agents_config['reporting_analyst'], # type: ignore[index]
-            verbose=True
+            config=self.agents_config["recht_und_politik"],
+            tools=[],
         )
 
-    # To learn more about structured task outputs,
-    # task dependencies, and task callbacks, check out the documentation:
-    # https://docs.crewai.com/concepts/tasks#overview-of-a-task
-    @task
-    def research_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['research_task'], # type: ignore[index]
+    @agent
+    def finanzen_partnerschaften(self) -> Agent:
+        return Agent(
+            config=self.agents_config["finanzen_partnerschaften"],
+            tools=[PayrollTool()],
         )
 
-    @task
-    def reporting_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['reporting_task'], # type: ignore[index]
-            output_file='report.md'
+    @agent
+    def marketing_oeffentlichkeit_medien(self) -> Agent:
+        return Agent(
+            config=self.agents_config["marketing_oeffentlichkeit_medien"],
+            tools=[],
+        )
+
+    @agent
+    def aktivismus_team_organisation(self) -> Agent:
+        return Agent(
+            config=self.agents_config["aktivismus_team_organisation"],
+            tools=[OrganizerTool(), CalendarTool()],
         )
 
     @crew
     def crew(self) -> Crew:
-        """Creates the LatestFroschgruppe crew"""
-        # To learn how to add knowledge sources to your crew, check out the documentation:
-        # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
-
         return Crew(
-            agents=self.agents, # Automatically created by the @agent decorator
-            tasks=self.tasks, # Automatically created by the @task decorator
+            agents=self.agents,
+            tasks=self.tasks,
             process=Process.sequential,
             verbose=True,
-            # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
         )
